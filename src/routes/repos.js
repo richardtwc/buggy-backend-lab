@@ -119,17 +119,20 @@ router.put("/:id", (req, res) => {
   const { repos } = getDb();
   const index = repos.findIndex((item) => item.id === Number(req.params.id));
 
-  if (!index) {
+  if (index === -1) {
     return res.status(404).json({ error: "Repository not found" });
   }
 
   const repo = repos[index];
+  const name = typeof req.body.name === "string" ? req.body.name.trim() : "";
 
-  if (!req.body.name) {
+  if (!name) {
     return res.status(400).json({ errors: ["name is required"] });
   }
 
   Object.assign(repo, req.body, {
+    id: repo.id,
+    name,
     updated_at: new Date().toISOString(),
   });
 
