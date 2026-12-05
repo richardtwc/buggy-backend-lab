@@ -70,13 +70,14 @@ router.get("/stats", (req, res) => {
 router.post("/", (req, res) => {
   const { repos, profile } = getDb();
   const body = req.body ?? {};
+  const name = typeof body.name === "string" ? body.name.trim() : "";
   const errors = [];
 
-  if (!body.name) {
+  if (!name) {
     errors.push("name is required");
   }
 
-  if (body.name && String(body.name).length > 100) {
+  if (name.length > 100) {
     errors.push("name must be 100 characters or fewer");
   }
 
@@ -88,12 +89,12 @@ router.post("/", (req, res) => {
 
   const repo = {
     id,
-    name: body.name,
-    full_name: `${profile.login}/${body.name}`,
+    name,
+    full_name: `${profile.login}/${name}`,
     description: body.description ?? "",
     language: body.language ?? null,
     stargazers_count: body.stargazers_count ?? 0,
-    html_url: body.html_url ?? `https://github.com/${profile.login}/${body.name}`,
+    html_url: body.html_url ?? `https://github.com/${profile.login}/${name}`,
     fork: Boolean(body.fork),
     owner: profile.login,
     created_at: new Date().toISOString(),
@@ -103,7 +104,7 @@ router.post("/", (req, res) => {
   repos.push(repo);
   saveDb();
 
-  res.status(200).json(repo);
+  res.status(201).location(`/api/repos/${repo.id}`).json(repo);
 });
 
 // PUT /api/repos/:id
