@@ -1,0 +1,24 @@
+{
+  "name": "richardtwc-buggy-crud",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Intentionally buggy Express CRUD API seeded from GitHub user @richardtwc",
+  "type": "module",
+  "main": "src/server.js",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "nodemon src/server.js",
+    "seed": "node scripts/seed.js",
+    "reset": "node scripts/reset.js"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "express": "^4.21.2"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.9"
+  }
+}

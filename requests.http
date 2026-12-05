@@ -1,0 +1,76 @@
+@baseUrl = http://localhost:3000
+
+### Health
+GET {{baseUrl}}/health
+
+### Profile
+GET {{baseUrl}}/api/profile
+
+### Profile repositories
+GET {{baseUrl}}/api/profile/repos
+
+### List repositories
+GET {{baseUrl}}/api/repos
+
+### List page 1
+GET {{baseUrl}}/api/repos?page=1&limit=10
+
+### Filter by language (case-insensitive)
+GET {{baseUrl}}/api/repos?language=typescript
+
+### Search name and description
+GET {{baseUrl}}/api/repos?q=workflow
+
+### Sort by stars (highest first)
+GET {{baseUrl}}/api/repos?sort=stars
+
+### Only forks
+GET {{baseUrl}}/api/repos?fork=false
+
+### Get one repository
+GET {{baseUrl}}/api/repos/1
+
+### Repository stats
+GET {{baseUrl}}/api/repos/stats
+
+### Create repository
+POST {{baseUrl}}/api/repos
+Content-Type: application/json
+
+{
+  "name": "my-new-repo",
+  "description": "Created from the API",
+  "language": "JavaScript"
+}
+
+### Update repository id 2
+PUT {{baseUrl}}/api/repos/2
+Content-Type: application/json
+
+{
+  "name": "renamed-repo",
+  "description": "Updated from the API",
+  "language": "JavaScript"
+}
+
+### Update repository id 1
+PUT {{baseUrl}}/api/repos/1
+Content-Type: application/json
+
+{
+  "name": "pr-workflow-lab",
+  "description": "Updated from the API",
+  "language": "TypeScript"
+}
+
+### Delete repository id 3
+DELETE {{baseUrl}}/api/repos/3
+
+### Delete an unknown repository
+DELETE {{baseUrl}}/api/repos/9999
+
+### Malformed JSON
+POST {{baseUrl}}/api/repos
+Content-Type: application/json
+
+{ "name": "broken",

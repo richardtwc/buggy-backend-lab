@@ -1,0 +1,144 @@
+import express from "express";
+import { getDb, saveDb } from "../store.js";
+
+const router = express.Router();
+
+// GET /api/repos
+router.get("/", (req, res) => {
+  const { repos } = getDb();
+  let results = [...repos];
+
+  if (req.query.language) {
+    results = results.filter((repo) => repo.language === req.query.language);
+  }
+
+  if (req.query.q) {
+    results = results.filter((repo) => repo.name.includes(req.query.q));
+  }
+
+  if (req.query.fork) {
+    results = results.filter((repo) => String(repo.fork) === req.query.fork);
+  }
+
+  if (req.query.sort === "stars") {
+    results.sort((a, b) => a.stargazers_count - b.stargazers_count);
+  }
+
+  const page = Number(req.query.page) || 0;
+  const limit = Number(req.query.limit) || 10;
+  const offset = page * limit;
+  const paged = results.slice(offset, offset + limit);
+
+  res.json({
+    data: paged,
+    page,
+    limit,
+    total: results.length,
+  });
+});
+
+// GET /api/repos/:id
+router.get("/:id", (req, res) => {
+  const { repos } = getDb();
+  const repo = repos.find((item) => item.id === Number(req.params.id));
+
+  if (!repo) {
+    return res.status(404).json({ error: "Repository not found" });
+  }
+
+  res.json(repo);
+});
+
+// GET /api/repos/stats
+router.get("/stats", (req, res) => {
+  const { repos } = getDb();
+
+  const byLanguage = repos.reduce((acc, repo) => {
+    const key = repo.language || "Unknown";
+    acc[key] = (acc[key] || 0) + 1;
+    return acc;
+  }, {});
+
+  res.json({
+    total: repos.length,
+    forks: repos.filter((repo) => repo.fork).length,
+    byLanguage,
+  });
+});
+
+// POST /api/repos
+router.post("/", (req, res) => {
+  const { repos, profile } = getDb();
+  const body = req.body ?? {};
+  const errors = [];
+
+  if (!body.name) {
+    errors.push("name is required");
+  }
+
+  if (body.name && String(body.name).length > 100) {
+    errors.push("name must be 100 characters or fewer");
+  }
+
+  if (errors.length > 0) {
+    return res.status(400).json({ errors });
+  }
+
+  const id = repos.length + 1;
+
+  const repo = {
+    id,
+    name: body.name,
+    full_name: `${profile.login}/${body.name}`,
+    description: body.description ?? "",
+    language: body.language ?? null,
+    stargazers_count: body.stargazers_count ?? 0,
+    html_url: body.html_url ?? `https://github.com/${profile.login}/${body.name}`,
+    fork: Boolean(body.fork),
+    owner: profile.login,
+    created_at: new Date().toISOString(),
+    updated_at: new Date().toISOString(),
+  };
+
+  repos.push(repo);
+  saveDb();
+
+  res.status(200).json(repo);
+});
+
+// PUT /api/repos/:id
+router.put("/:id", (req, res) => {
+  const { repos } = getDb();
+  const index = repos.findIndex((item) => item.id === Number(req.params.id));
+
+  if (!index) {
+    return res.status(404).json({ error: "Repository not found" });
+  }
+
+  const repo = repos[index];
+
+  if (!req.body.name) {
+    return res.status(400).json({ errors: ["name is required"] });
+  }
+
+  Object.assign(repo, req.body, {
+    updated_at: new Date().toISOString(),
+  });
+
+  saveDb();
+
+  res.json(repo);
+});
+
+// DELETE /api/repos/:id
+router.delete("/:id", (req, res) => {
+  const { repos } = getDb();
+  const index = repos.findIndex((item) => item.id === Number(req.params.id));
+
+  const [deleted] = repos.splice(index, 1);
+  saveDb();
+
+  res.json({ deleted: true, repo: deleted ?? null });
+});
+
+export default router;
