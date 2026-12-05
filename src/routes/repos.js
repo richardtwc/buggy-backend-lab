@@ -9,7 +9,8 @@ router.get("/", (req, res) => {
   let results = [...repos];
 
   if (req.query.language) {
-    results = results.filter((repo) => repo.language === req.query.language);
+    const language = req.query.language.toLowerCase();
+    results = results.filter((repo) => repo.language?.toLowerCase() === language);
   }
 
   if (req.query.q) {
