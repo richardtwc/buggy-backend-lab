@@ -27,11 +27,11 @@ app.use((req, res) => {
 app.use((err, req, res, next) => {
   console.error(err);
 
-  res.status(500).json({
-    error: "Internal server error",
-    message: err.message,
-    stack: err.stack ? err.stack.split("\n") : undefined,
-  });
+  if (err.type === "entity.parse.failed" || err instanceof SyntaxError) {
+    return res.status(400).json({ error: "Invalid JSON" });
+  }
+
+  res.status(500).json({ error: "Internal server error" });
 });
 
 export default app;
