@@ -85,16 +85,43 @@ describe("repository CRUD API", () => {
     assert.equal(all.body.page, 1);
     assert.equal(all.body.total, 4);
     assert.equal(all.body.data.length, 4);
+    assert.equal(all.body.totalPages, 1);
+    assert.equal(all.body.hasNextPage, false);
+    assert.equal(all.body.hasPreviousPage, false);
 
     const first = await request("/api/repos?page=1&limit=2");
     assert.deepEqual(first.body.data.map((repo) => repo.id), [1, 2]);
+    assert.equal(first.body.totalPages, 2);
+    assert.equal(first.body.hasNextPage, true);
+    assert.equal(first.body.hasPreviousPage, false);
 
     const second = await request("/api/repos?page=2&limit=2");
     assert.deepEqual(second.body.data.map((repo) => repo.id), [3, 4]);
+    assert.equal(second.body.totalPages, 2);
+    assert.equal(second.body.hasNextPage, false);
+    assert.equal(second.body.hasPreviousPage, true);
 
     const clamped = await request("/api/repos?page=0&limit=2");
     assert.equal(clamped.body.page, 1);
     assert.deepEqual(clamped.body.data.map((repo) => repo.id), [1, 2]);
+  });
+
+  it("bounds the page size and reports metadata past the last page", async () => {
+    const capped = await request("/api/repos?limit=1000");
+    assert.equal(capped.body.limit, 100);
+    assert.equal(capped.body.totalPages, 1);
+
+    const floored = await request("/api/repos?limit=0");
+    assert.equal(floored.body.limit, 1);
+    assert.equal(floored.body.data.length, 1);
+    assert.equal(floored.body.totalPages, 4);
+
+    const beyond = await request("/api/repos?page=99&limit=2");
+    assert.equal(beyond.body.page, 99);
+    assert.equal(beyond.body.data.length, 0);
+    assert.equal(beyond.body.totalPages, 2);
+    assert.equal(beyond.body.hasNextPage, false);
+    assert.equal(beyond.body.hasPreviousPage, true);
   });
 
   it("filters languages case-insensitively", async () => {
