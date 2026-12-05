@@ -44,18 +44,6 @@ router.get("/", (req, res) => {
   });
 });
 
-// GET /api/repos/:id
-router.get("/:id", (req, res) => {
-  const { repos } = getDb();
-  const repo = repos.find((item) => item.id === Number(req.params.id));
-
-  if (!repo) {
-    return res.status(404).json({ error: "Repository not found" });
-  }
-
-  res.json(repo);
-});
-
 // GET /api/repos/stats
 router.get("/stats", (req, res) => {
   const { repos } = getDb();
@@ -71,6 +59,18 @@ router.get("/stats", (req, res) => {
     forks: repos.filter((repo) => repo.fork).length,
     byLanguage,
   });
+});
+
+// GET /api/repos/:id
+router.get("/:id", (req, res) => {
+  const { repos } = getDb();
+  const repo = repos.find((item) => item.id === Number(req.params.id));
+
+  if (!repo) {
+    return res.status(404).json({ error: "Repository not found" });
+  }
+
+  res.json(repo);
 });
 
 // POST /api/repos
