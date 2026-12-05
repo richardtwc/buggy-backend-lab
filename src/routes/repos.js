@@ -21,7 +21,7 @@ router.get("/", (req, res) => {
   }
 
   if (req.query.sort === "stars") {
-    results.sort((a, b) => a.stargazers_count - b.stargazers_count);
+    results.sort((a, b) => b.stargazers_count - a.stargazers_count);
   }
 
   const page = Math.max(1, Number(req.query.page) || 1);
