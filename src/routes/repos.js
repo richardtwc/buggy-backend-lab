@@ -142,10 +142,14 @@ router.delete("/:id", (req, res) => {
   const { repos } = getDb();
   const index = repos.findIndex((item) => item.id === Number(req.params.id));
 
-  const [deleted] = repos.splice(index, 1);
+  if (index === -1) {
+    return res.status(404).json({ error: "Repository not found" });
+  }
+
+  repos.splice(index, 1);
   saveDb();
 
-  res.json({ deleted: true, repo: deleted ?? null });
+  res.status(204).end();
 });
 
 export default router;
