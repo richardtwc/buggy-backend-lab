@@ -33,10 +33,24 @@ create `data/db.json` on first boot.
 | `data/seed.json` | Snapshot of the GitHub profile and repositories (committed)        |
 | `data/db.json`   | Working copy modified by the API (created on boot, git-ignored)    |
 
+Set `DATA_DIR` to use a different data directory. The test suite uses this to run
+against a temporary copy of the seed data.
+
 Useful scripts:
 
 - `npm run seed` — refresh `data/seed.json` from the GitHub API and reset `data/db.json`
 - `npm run reset` — reset `data/db.json` from the existing seed snapshot
+- `npm test` — run the API test suite
+
+## Tests
+
+```bash
+npm test
+```
+
+The suite uses Node's built-in test runner. It starts the app on an ephemeral port
+and uses a temporary `DATA_DIR`, so your working `data/db.json` is never modified.
+CI runs the same suite on every push and pull request.
 
 ## API
 
