@@ -84,7 +84,7 @@ router.post("/", (req, res) => {
     return res.status(400).json({ errors });
   }
 
-  const id = repos.length + 1;
+  const id = repos.reduce((maxId, repo) => Math.max(maxId, repo.id), 0) + 1;
 
   const repo = {
     id,
