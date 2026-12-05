@@ -14,7 +14,13 @@ router.get("/", (req, res) => {
   }
 
   if (req.query.q) {
-    results = results.filter((repo) => repo.name.includes(req.query.q));
+    const query = req.query.q.toLowerCase();
+
+    results = results.filter(
+      (repo) =>
+        repo.name.toLowerCase().includes(query) ||
+        (repo.description ?? "").toLowerCase().includes(query)
+    );
   }
 
   if (req.query.fork) {
