@@ -3,6 +3,9 @@ import { getDb, saveDb } from "../store.js";
 
 const router = express.Router();
 
+const DEFAULT_LIMIT = 10;
+const MAX_LIMIT = 100;
+
 // GET /api/repos
 router.get("/", (req, res) => {
   const { repos } = getDb();
@@ -31,16 +34,27 @@ router.get("/", (req, res) => {
     results.sort((a, b) => b.stargazers_count - a.stargazers_count);
   }
 
-  const page = Math.max(1, Number(req.query.page) || 1);
-  const limit = Number(req.query.limit) || 10;
+  const requestedPage = Number(req.query.page);
+  const requestedLimit = Number(req.query.limit);
+  const page = Number.isFinite(requestedPage)
+    ? Math.max(1, Math.trunc(requestedPage))
+    : 1;
+  const limit = Number.isFinite(requestedLimit)
+    ? Math.min(MAX_LIMIT, Math.max(1, Math.trunc(requestedLimit)))
+    : DEFAULT_LIMIT;
   const offset = (page - 1) * limit;
   const paged = results.slice(offset, offset + limit);
+  const total = results.length;
+  const totalPages = Math.ceil(total / limit);
 
   res.json({
     data: paged,
     page,
     limit,
-    total: results.length,
+    total,
+    totalPages,
+    hasNextPage: page < totalPages,
+    hasPreviousPage: page > 1,
   });
 });
 

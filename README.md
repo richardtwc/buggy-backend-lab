@@ -73,7 +73,7 @@ Base URL: `http://localhost:3000`
 | Parameter  | Expected behaviour                                            |
 | ---------- | ------------------------------------------------------------- |
 | `page`     | 1-based page number (default `1`)                             |
-| `limit`    | Page size (default `10`)                                      |
+| `limit`    | Page size (default `10`, minimum `1`, maximum `100`)          |
 | `language` | Case-insensitive language filter                              |
 | `q`        | Case-insensitive search over `name` **and** `description`     |
 | `fork`     | `true` / `false` filter                                       |
@@ -81,7 +81,10 @@ Base URL: `http://localhost:3000`
 
 ### Expected contract
 
-- `GET /api/repos` returns `{ data, page, limit, total }`; page 1 returns the first item.
+- `GET /api/repos` returns
+  `{ data, page, limit, total, totalPages, hasNextPage, hasPreviousPage }`; page 1
+  returns the first item. A page past the end returns empty `data` with metadata
+  describing the requested page.
 - `GET /api/repos/stats` returns `{ total, forks, byLanguage }`.
 - `POST /api/repos` requires a non-empty, trimmed `name`; returns `201` with the
   created repo and a `Location` header. IDs are unique.
