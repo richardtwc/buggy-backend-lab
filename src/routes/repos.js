@@ -24,9 +24,9 @@ router.get("/", (req, res) => {
     results.sort((a, b) => a.stargazers_count - b.stargazers_count);
   }
 
-  const page = Number(req.query.page) || 0;
+  const page = Math.max(1, Number(req.query.page) || 1);
   const limit = Number(req.query.limit) || 10;
-  const offset = page * limit;
+  const offset = (page - 1) * limit;
   const paged = results.slice(offset, offset + limit);
 
   res.json({
