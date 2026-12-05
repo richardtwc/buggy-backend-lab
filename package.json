@@ -12,7 +12,8 @@
     "start": "node src/server.js",
     "dev": "nodemon src/server.js",
     "seed": "node scripts/seed.js",
-    "reset": "node scripts/reset.js"
+    "reset": "node scripts/reset.js",
+    "test": "node --test"
   },
   "dependencies": {
     "cors": "^2.8.5",
